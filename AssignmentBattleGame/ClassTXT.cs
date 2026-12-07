@@ -23,53 +23,55 @@ namespace AssignmentBattleGame
 
         public void LogChoices(string PlayerName, int PlayerChoice, int Inflicted, int EnemyChoice, int EnemyInflicted)
         {
+            Turns++;
             string Choice = PlayerChoice == 1 ? "attack" : PlayerChoice == 2 ? "defend" : "special move";
             string EnemyChoiceString = EnemyChoice == 1 ? "attack" : "defend";
 
             STxTString += "\n";
             STxTString += "Turn " + Turns + "\n";
-            STxTString += PlayerName + "chose to" + Choice;
+            STxTString += PlayerName + " chose to " + Choice;
             if (PlayerChoice == 1)
             {
-                STxTString += "\n Dealt " + Inflicted + " damage to the enemy";
+                STxTString += "\nDealt " + Inflicted + " damage to the enemy";
             }
             else if (PlayerChoice == 3)
             {
-                STxTString += "\n Used special move to deal " + Inflicted + " damage to the enemy";
+                STxTString += "\nUsed special move to deal " + Inflicted + " damage to the enemy";
 
             }
-            STxTString += "Enemy chose to" + EnemyChoiceString;
+            STxTString += "\nEnemy chose to" + EnemyChoiceString;
             if (EnemyChoice == 1)
             {
-                STxTString += "\n Dealt " + EnemyInflicted + " damage to the enemy";
+                STxTString += "\nDealt " + EnemyInflicted + " damage to the enemy";
                 if (PlayerChoice == 1)
                     STxTString += "\nBut it was blocked reducing " + Inflicted + " damage from the enemy";
             }
             else
             {
                 if (PlayerChoice == 2)
-                    STxTString += "\n Which does nothing as both fighters defended";
+                    STxTString += "\nWhich does nothing as both fighters defended";
                 else
-                    STxTString += "\n reducing " + Inflicted + " damage from " + PlayerName;
+                    STxTString += "\nreducing " + Inflicted + " damage from " + PlayerName;
             }
         }
 
         public void LogChoices(string PlayerName, int PlayerChoice, int Inflicted, int EnemyChoice, int EnemyInflicted, int Winner)
         {
+            Turns++;
             string Choice = PlayerChoice == 1 ? "attack" : PlayerChoice == 2 ? "defend" : "special move";
             string EnemyChoiceString = EnemyChoice == 1 ? "attack" : "defend";
             STxTString += "\n";
             STxTString += "Turn " + Turns + "\n";
-            STxTString += PlayerName + "chose to" + Choice;
+            STxTString += PlayerName + " chose to " + Choice;
             if (PlayerChoice == 1)
             {
-                STxTString += "\n Dealt " + Inflicted + " damage to the enemy";
+                STxTString += "\nDealt " + Inflicted + " damage to the enemy";
             }
             else if (PlayerChoice == 3)
             {
-                STxTString += "\n Used special move to deal " + Inflicted + " damage to the enemy";
+                STxTString += "\nUsed special move to deal " + Inflicted + " damage to the enemy";
             }
-            STxTString += "Enemy chose to" + EnemyChoiceString;
+            STxTString += "\nEnemy chose to" + EnemyChoiceString;
             if (EnemyChoice == 1)
             {
                 STxTString += "\n Dealt " + EnemyInflicted + " damage to the enemy";
@@ -79,13 +81,13 @@ namespace AssignmentBattleGame
             else
             {
                 if (PlayerChoice == 2)
-                    STxTString += "\n Which does nothing as both fighters defended";
+                    STxTString += "\nWhich does nothing as both fighters defended";
                 else
-                    STxTString += "\n reducing " + Inflicted + " damage from " + PlayerName;
+                    STxTString += "\nreducing " + Inflicted + " damage from " + PlayerName;
             }
             if (Winner == 1)
             {
-                STxTString += "\n" + PlayerName + " has won the battle!";
+                STxTString += $"\n{PlayerName} dealt the final damage and won the battle!";
             }
             else if (Winner == 2)
             {

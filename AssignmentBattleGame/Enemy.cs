@@ -19,7 +19,7 @@ namespace AssignmentBattleGame
         {
             ID = ID_;
             HP = HP_; //1000 HP
-            Type = Type_; //Type 0 = No Element, Type 1 = Fire, Type 2 = Water, Type 3 = Earth (High Defense) , Type 4, Type 5, Type 6
+            Type = Type_;  // Types are defined as follows: 0 = No Element, 1 = Fire, 2 = Water, 3 = Nature, 4 = Dark, 5 = Light
             Level = Level_;
             setStats(Level_, Type_);
         }
@@ -28,7 +28,7 @@ namespace AssignmentBattleGame
         {   //FOR BOSS ENEMIES ONLY
             ID = ID_;
             HP = HP_ * 3; //Triple HP for Boss
-            Type = Type_; //Type 0 = No Element, Type 1 = Fire, Type 2 = Water, Type 3 = Earth (High Defense) , Type 4, Type 5, Type 6
+            Type = Type_;  // Types are defined as follows: 0 = No Element, 1 = Fire, 2 = Water, 3 = Nature, 4 = Dark, 5 = Light
             Level = Level_;
             setStats(Level_ * 2, Type_);
             //Double stats for Boss

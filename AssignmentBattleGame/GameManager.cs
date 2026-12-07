@@ -130,13 +130,12 @@ namespace AssignmentBattleGame
             {
                 Console.WriteLine("Choose a role to add it to your party:\n0. Exit\n1. Hunter: A long-range marksman ready to snipe down his foes\n2. Priest: A holy follower dedicated to healing and protection\n3. Warlock: A dark sorcerer who wields the power of shadows\n4. Paladin: A righteous knight who stands as a beacon of hope\n5. Rogue: A swift and cunning assassin who strikes from the shadows\n6. Monk: A disciplined fighter who masters the art of martial arts\n7. View Descriptions");
                 bool ValidInput = int.TryParse(Console.ReadLine(), out int UserInput);
-                if (OptionsTaken[UserInput - 1])
+                if (UserInput == 7)
                 {
-                    Console.WriteLine("This option has already been taken. Please choose another option.");
-                    Thread.Sleep(1000);
-                    Console.Clear();
+                    ViewDescription();
                 }
-                else if (!ValidInput || UserInput < 0 || UserInput > 7)
+                
+                if (!ValidInput || UserInput < 0 || UserInput > 7)
                 {
                     Console.WriteLine("Invalid input. Please enter a number between 0 and 7.");
                     Thread.Sleep(1000);
@@ -145,6 +144,12 @@ namespace AssignmentBattleGame
                 else if (UserInput == 0)
                 {
                     Console.WriteLine("You have chosen to return to main menu.");
+                    Thread.Sleep(1000);
+                    Console.Clear();
+                }
+                else if (OptionsTaken[UserInput - 1])
+                {
+                    Console.WriteLine("This option has already been taken. Please choose another option.");
                     Thread.Sleep(1000);
                     Console.Clear();
                 }
@@ -186,7 +191,7 @@ namespace AssignmentBattleGame
                 ReOrderParty(OrderBySetting);
                 for (int i = 0; i < Party.Length; i++)
                 {
-                    Console.WriteLine($"Role: {Party[i].PartyMember.ReturnClass()}\nName: {Party[i].PartyMember.ReturnName()}\nID: {Party[i].ID}\nHP: {Party[i].HP}\nAttack: {Party[i].Attack}\nDefense: {Party[i].Defense}");
+                    Console.WriteLine($"Role: {Party[i].PartyMember.ReturnClass()}\nName: {Party[i].PartyMember.ReturnName()}\nID: {Party[i].ID}\nHP: {Party[i].PartyMember.ReturnHP()}\nAttack: {Party[i].Attack}\nDefense: {Party[i].Defense}");
                     Console.WriteLine("");
 
                 }
@@ -217,7 +222,7 @@ namespace AssignmentBattleGame
                             }
                             break;
                         case 2: // Order by HP
-                            if (Party[sort].HP < Party[sort + 1].HP)
+                            if (Party[sort].PartyMember.ReturnHP() < Party[sort + 1].PartyMember.ReturnHP())
                             {
                                 Swap(sort);
                                 ReOrder = true;
@@ -261,6 +266,7 @@ namespace AssignmentBattleGame
         {
             while (true)
             {
+                Console.WriteLine("Opponent HP: " + Opponent.ReturnHP());
                 int UserInput = 0;
                 Console.WriteLine("Choose how to order the roles (Highest to Lowest):\n0. Exit\n1. By ID\n2. By HP\n3. By Attack\n4. By Defense");
                 bool ValidInput = int.TryParse(Console.ReadLine(), out UserInput);
@@ -391,6 +397,7 @@ namespace AssignmentBattleGame
         {
             try
             {
+                StreamReader r = new StreamReader("JsonData.json");
                 string jsonData = File.ReadAllText("JsonData.json");
                 JsonClass JsonData = JsonSerializer.Deserialize<JsonClass>(jsonData);
                 return true;
@@ -500,11 +507,11 @@ namespace AssignmentBattleGame
         {
             if (IsItBoss)
             {
-                Opponent = new Enemy(0, 500, Randomiser(0, 6), Difficulty, IsItBoss); //Create a boss enemy
+                Opponent = new Enemy(0, 500, Randomiser(0, 5), Difficulty, IsItBoss); //Create a boss enemy
             }
             else
             {
-                Opponent = new Enemy(0, 500, Randomiser(0, 6), Difficulty); //Create a regular enemy
+                Opponent = new Enemy(0, 500, Randomiser(0, 5), Difficulty); //Create a regular enemy
             }
         }
         public void GameOver()
@@ -545,17 +552,27 @@ namespace AssignmentBattleGame
 
         public bool Rounds()
         {
+            int PlayerInflicted = 0;
             while (true)
             {
                 Console.WriteLine($"Turn {Turns + 1}:");
-                int PlayersChoice = PlayersTurn();
-                if (PlayersChoice == 3 && Party[MemberUsed].PartyMember.ReturnClass() == "Priest")
+                int PlayersChoice = PlayersTurn(0);
+                if (PlayersChoice == 3)
                 {
-                    for (int i = 0; i < Party.Length; i++)
+                    PlayerInflicted = Party[MemberUsed].PartyMember.SpecialMove(0);
+                    if(PlayerInflicted == -100)
                     {
-                        if (Party[i].PartyMember.NeedHealing())
+                        PlayersTurn(-1);
+                        PlayerInflicted = 0;
+                    }
+                    else if(Party[MemberUsed].PartyMember.ReturnClass() == "Priest")
+                    {
+                        for (int i = 0; i < Party.Length; i++)
                         {
-                            Party[i].PartyMember.Heal(50);
+                            if (Party[i].PartyMember.NeedHealing())
+                            {
+                                Party[i].PartyMember.Heal(50);
+                            }
                         }
                     }
                 }
@@ -564,7 +581,7 @@ namespace AssignmentBattleGame
                     return false; // Player chose to save and return to menu
                 }
                 int ComputersChoice = ComputersTurn(PlayersChoice);
-                int BattleResult = RespectChoices(PlayersChoice, ComputersChoice);
+                int BattleResult = RespectChoices(PlayersChoice, ComputersChoice, PlayerInflicted);
                 if (BattleResult == 11)
                 {
                     Console.WriteLine("You have won the battle!");
@@ -579,10 +596,13 @@ namespace AssignmentBattleGame
             }
         }
 
-        public int PlayersTurn()
+        public int PlayersTurn(int value)
         {
-            ChoosePartyMember();
-            return GetPlayerChoice();
+            if (value == 0)
+            {
+                ChoosePartyMember();
+            }
+            return GetPlayerChoice(value);
         }
 
         public void ChoosePartyMember()
@@ -594,7 +614,7 @@ namespace AssignmentBattleGame
                 Console.WriteLine("Choose a party member to take action:");
                 for (int i = 0; i < Party.Length; i++)
                 {
-                    Console.WriteLine($"{i + 1}. {Party[i].PartyMember.ReturnName()} ({Party[i].PartyMember.ReturnClass()})");
+                    Console.WriteLine($"{i + 1}. {Party[i].PartyMember.ReturnName()} ({Party[i].PartyMember.ReturnClass()}, hp {Party[i].PartyMember.ReturnHP()})");
                 }
                 bool ValidInput = int.TryParse(Console.ReadLine(), out int MemberChoice);
                 if (!ValidInput || MemberChoice < 1 || MemberChoice > Party.Length)
@@ -615,16 +635,48 @@ namespace AssignmentBattleGame
             }
         }
 
-        public int GetPlayerChoice()
+        public int NoSpecialMove()
         {
             while (true)
             {
-                Console.WriteLine("Choose an action:\n1. Attack\n2. Defend\n3. Special Move\n4. View Party Status\n5. Save N Return to Menu\n\n\nEnemy Health: " + Opponent.ReturnHP());
-                bool ValidInput = int.TryParse(Console.ReadLine(), out int PlayerChoice);
-                if (!ValidInput || PlayerChoice < 1 || PlayerChoice > 5)
+                Console.Clear();
+                Console.WriteLine("Special move already used so removed that option for this turn");
+                //Only Called when Special Move already used
+                Console.WriteLine("Choose an action:\n1. Attack\n2. Defend\n3. View Party Status\n4. Save N Return to Menu\n\n\nEnemy Health: " + Opponent.ReturnHP());
+                bool SPValidInput = int.TryParse(Console.ReadLine(), out int SPPlayerChoice);
+                if (!SPValidInput || SPPlayerChoice < 1 || SPPlayerChoice > 4)
                 {
-                    Console.WriteLine("Invalid input. Please enter a number between 1 and 5.");
+                    Console.WriteLine("Invalid input. Please enter a number between 1 and 4.");
                     continue;
+                }
+                else
+                {
+                    return SPPlayerChoice;
+                }
+            }
+        }
+
+        public int GetPlayerChoice(int value)
+        {
+            int PlayerChoice = 0;
+            while (true)
+            {
+                if (value == -1)
+                {
+                    PlayerChoice = NoSpecialMove();
+
+                    if (PlayerChoice > 2)
+                        PlayerChoice++;
+                }
+                else
+                {
+                    Console.WriteLine("Choose an action:\n1. Attack\n2. Defend\n3. Special Move\n4. View Party Status\n5. Save N Return to Menu\n\n\nEnemy Health: " + Opponent.ReturnHP());
+                    bool ValidInput = int.TryParse(Console.ReadLine(), out PlayerChoice);
+                    if (!ValidInput || PlayerChoice < 1 || PlayerChoice > 5)
+                    {
+                        Console.WriteLine("Invalid input. Please enter a number between 1 and 5.");
+                        continue;
+                    }
                 }
                 switch (PlayerChoice)
                 {
@@ -699,9 +751,8 @@ namespace AssignmentBattleGame
             }
         }
 
-        public int RespectChoices(int PlayersChoice, int ComputersChoice)
+        public int RespectChoices(int PlayersChoice, int ComputersChoice, int PlayerInflicted)
         {
-            int PlayerInflicted = 0; // Placeholder for damage inflicted by player
             int ComputerInflicted = 0; // Placeholder for damage inflicted by computer
             Console.Clear();
             int Pinflict = 0; //Round up after any reductions/defense
@@ -719,7 +770,7 @@ namespace AssignmentBattleGame
                     {
                         Console.WriteLine("Both players attacked!");
                         ComputerInflicted = Opponent.Attack();
-
+                        Pinflict = PlayerInflicted;
 
                     }
                     else if (ComputersChoice == 2) // Computer Defend
@@ -785,11 +836,12 @@ namespace AssignmentBattleGame
 
 
                 case 3: // Player Special Move
-                    PlayerInflicted = Party[MemberUsed].PartyMember.SpecialMove();
+                    PlayerInflicted = Party[MemberUsed].PartyMember.SpecialMove(1);
                     if (ComputersChoice == 1) // Computer Attack
                     {
                         Console.WriteLine("Player used a special move, and computer attacked!");
                         ComputerInflicted = Opponent.Attack();
+                        Pinflict = PlayerInflicted;
                     }
                     else if (ComputersChoice == 2) // Computer Defend
                     {
@@ -830,7 +882,6 @@ namespace AssignmentBattleGame
 
 
             }
-            Thread.Sleep(1000);
             Console.Clear();
             if (battleResult == 1) //We won the battle, so we can log the choices and damage inflicted then exit the method
             {
@@ -860,7 +911,7 @@ namespace AssignmentBattleGame
 
         public int DealNTakeDamage(int Pinflict, int Cinflict)
         {
-            if (Pinflict != 0) //Player inflicted damage
+            if (Pinflict >= 0) //Player inflicted damage
             {
                 int EnemyDefeated = Opponent.TakeHit(Pinflict);
                 if (EnemyDefeated == 1)
@@ -869,7 +920,7 @@ namespace AssignmentBattleGame
                     return 1; // Enemy defeated
                 }
             }
-            if (Cinflict != 0) //Computer inflicted damage
+            if (Cinflict >= 0) //Computer inflicted damage
             {
                 int PlayerDefeated = Party[MemberUsed].PartyMember.TakeHit(Cinflict); //1 is dead, 0 is alive
                 if (PlayerDefeated == 1)
@@ -878,8 +929,7 @@ namespace AssignmentBattleGame
                     return 2; // Player defeated
                 }
             }
-            Thread.Sleep(1000);
-            Console.Clear();
+            Thread.Sleep(5000);
             return 0; //Return if Computer is dead or Player is dead, 0 neither, 1 enemy defeated, 2 player defeated
 
         }

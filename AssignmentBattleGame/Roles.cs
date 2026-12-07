@@ -18,7 +18,7 @@ namespace AssignmentBattleGame
     public interface IRoles
     {
         int Attack();
-        int SpecialMove();
+        int SpecialMove(int skip);
         int TakeHit(int DMGTaken);
         string ReturnName();
         string ReturnClass();
@@ -124,7 +124,7 @@ namespace AssignmentBattleGame
         }
         public bool IsAlive()
         {
-            return HP >= 0;
+            return HP >= 1;
         }
         public string ReturnName()
         {
@@ -172,7 +172,7 @@ namespace AssignmentBattleGame
             return DefensePercentage;
         }
         public abstract int Attack();
-        public abstract int SpecialMove();
+        public abstract int SpecialMove(int skip);
 
         public bool NeedHealing()
         {
@@ -192,16 +192,21 @@ namespace AssignmentBattleGame
 
         public int ReturnTypeDifference(int Type)
         {
-            if (Type < 0 || Type >= 5)
+            if (Type < 0 || Type > 6)
             {
                 throw new ArgumentOutOfRangeException(nameof(Type), "Type must be between 0 and 5.");
             }
             return TypeDifferences[Type];
         }
 
-        public void UsedSpecialMove()
+        public bool UsedSpecialMove()
         {
-            SpecialMoveUsed = true;
+            if (!SpecialMoveUsed)
+            {
+                SpecialMoveUsed = true;
+                return false;
+            }
+            return true;
         }
     }
 
@@ -228,9 +233,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Hunter takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove() //3 Turns until ready
+        public override int SpecialMove(int skip)
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Hunter uses Flaming Arrow scorching the skies!");
             int DamageDealt = 50 * (1 + ReturnAttack() / 100); //Base Attack 50 * (1 + Power%)
             Console.WriteLine("Deals " + DamageDealt + " damage to the enemy!");
@@ -260,9 +271,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Priest takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove() //6 Turns until ready
+        public override int SpecialMove(int skip) //6 Turns until ready
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Priest uses Holy Light to heal the party!");
             return -1; //Negative value indicates Priest heals instead of dealing damage
         }
@@ -290,9 +307,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Warlock takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove()
+        public override int SpecialMove(int skip)
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Warlock uses Shadow Bolt to strike the enemy!");
             int DamageDealt = 50 * (1 + ReturnAttack() / 100); //Base Attack 50 * (1 + Power%)
             Console.WriteLine("Deals " + DamageDealt + " damage to the enemy!");
@@ -323,9 +346,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Paladin takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove()
+        public override int SpecialMove(int skip)
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Paladin uses Divine Shield to crush his foes!");
             int DamageDealt = 50 * (1 + ReturnAttack() / 100); //Base Special Move 50 * (1 + Power%)
             Console.WriteLine("Deals " + DamageDealt + " damage to the enemy!");
@@ -355,9 +384,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Rogue takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove() //2 Turns until ready
+        public override int SpecialMove(int skip) //2 Turns until ready
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Rogue uses Shadow Step to strike the enemy!");
             int DamageDealt = 50 * (1 + ReturnAttack() / 100); //Base Special Move 50 * (1 + Power%)
             Console.WriteLine("Deals " + DamageDealt + " damage to the enemy!");
@@ -388,9 +423,15 @@ namespace AssignmentBattleGame
             Console.WriteLine("Monk takes damage!");
             return LoseHP(DMGTaken) ? 1 : 0;
         }
-        public override int SpecialMove() //5 Turns until ready
+        public override int SpecialMove(int skip) //5 Turns until ready
         {
-            UsedSpecialMove();
+            if (skip == 0)
+            {
+                if (UsedSpecialMove())
+                {
+                    return -100; //Test for already used
+                }
+            }
             Console.WriteLine("Monk uses Chi Strike to strike the enemy and heals half the damage dealt!");
             int DamageDealt = 50 * (1 + ReturnAttack() / 100); //Base Special Move 50 * (1 + Power%)
             Console.WriteLine("Deals " + DamageDealt + " damage to the enemy!");
