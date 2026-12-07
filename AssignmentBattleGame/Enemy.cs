@@ -98,12 +98,4 @@ namespace AssignmentBattleGame
             return 0;
         }
     }
-    class BossEnemy : Enemy
-    {
-        public BossEnemy(int ID_, int HP_, int Type_, int Level_, bool IsBoss_) : base(ID_, HP_, Type_, Level_, IsBoss_)
-        {
-            //Double stats for Boss
-            //Triple HP for Boss
-        }
-    }
 }
